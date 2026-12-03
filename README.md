@@ -168,3 +168,7 @@ The server reads the config at startup; restart it after a change and reload the
 - **A notification is not forwarded.** Run `python3 desk_notify.py --discover` and compare its
   `app_name` with the `match` list of your `[[app]]` rule.
 - **Tap does nothing on the PC.** Install `wmctrl` and check `wm_class` with `wmctrl -lx`.
+
+## License
+
+[MIT](LICENSE)
