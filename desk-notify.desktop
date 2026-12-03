@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Desk Notify
+Comment=Forward selected notifications to the tablet display
+Exec=sh -c 'exec python3 "$HOME/Development/desk-notify/desk_notify.py" >> "$HOME/.cache/desk-notify.log" 2>&1'
+X-GNOME-Autostart-enabled=true
+Hidden=false

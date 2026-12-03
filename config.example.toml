@@ -1,0 +1,83 @@
+# desk-notify configuration. Copy to ~/.config/desk-notify/config.toml and adjust.
+
+[server]
+host = "0.0.0.0"     # listen on LAN
+port = 8765
+token = ""           # optional shared secret; tablet URL becomes http://PC:8765/?token=...
+
+[fully]              # Fully Kiosk Browser > Settings > Remote Administration (enable it, set a password)
+enabled = false
+url = "http://192.168.1.50:2323"
+password = "change-me"
+wake_cmds = ["stopScreensaver", "screenOn", "toForeground"]
+sleep_cmds = ["startScreensaver"]   # black screensaver (brightness 0); screenOff lets Android drop Wi-Fi
+off_delay = 5        # seconds after the queue is empty before the screen goes off
+wake_retry = 60      # keep retrying wake commands this long (Wi-Fi may sleep while the screen is off)
+
+[behaviour]
+unmute_after_disconnect = 120   # tablet gone for this long -> muted apps show on the PC again
+max_items = 200
+max_age = 7200                  # unread notifications older than this are dropped
+dedupe_window = 2.0
+
+[display]
+seconds_per_message = 8   # minimum time per message
+scroll_start_delay = 3    # pause before long text starts scrolling
+scroll_speed = 40         # px/s
+end_pause = 2.5           # pause at the end of a scrolled message
+tile_ttl = 7200           # read, unpinned tiles disappear after this (s)
+resume_after = 15         # after manual scrolling, jump to the next unread tile after this (s)
+screen_idle = 60         # clock shown untouched this long -> screen dark again (after a manual wake)
+
+[slack]
+# Optional Slack Web API: one User OAuth Token (xoxp-...) per workspace,
+# scopes: channels:read groups:read im:read mpim:read users:read. Keep this file chmod 600.
+tokens = []
+
+# Channel name (as in "[workspace] in #name") -> link from Slack ("Copy link") or channel ID.
+# `python3 desk_notify.py --slack-missing` lists channels from recent notifications without a mapping.
+[slack.channels]
+# "my-channel" = "https://my-workspace.slack.com/archives/C0123456789"
+
+# Person name (as in "[workspace] from Name") -> member ID (profile > ⋮ > Copy member ID) or profile link.
+[slack.users]
+# "Jan Kowalski" = "U0123456789"
+
+# Tile colour per channel/person. Channels not listed get a fixed colour picked from a palette by name.
+[slack.colors]
+# "#my-channel" = "#81C784"
+
+# One [[app]] block per application forwarded to the tablet.
+# match      : notification app_name / desktop-entry values (case-insensitive) - find them with --discover
+# wm_class   : for `wmctrl -x -a` (see `wmctrl -lx`), or window_title for `wmctrl -a`, or a custom focus_cmd
+# mute_on_pc : hide it on the PC while a tablet is connected (via xfce4-notifyd muted applications)
+
+[[app]]
+match = ["Slack", "slack"]
+label = "Slack"
+color = "#ECB22E"
+wm_class = "slack.slack"
+mute_on_pc = true
+deep_link = "slack"        # open the exact channel/DM via [slack.channels] / [slack.users]
+
+[[app]]
+match = ["discord"]
+label = "Discord"
+color = "#7289FF"
+wm_class = "discord.discord"
+mute_on_pc = true
+
+[[app]]
+match = ["Telegram Desktop", "telegram-desktop", "org.telegram.desktop"]
+label = "Telegram"
+color = "#2AABEE"
+wm_class = "telegram-desktop"
+mute_on_pc = true
+
+# Testing: notify-send -a desk-test "Hello" "body"
+[[app]]
+match = ["desk-test"]
+label = "Test"
+color = "#00E676"
+window_title = "Terminal"
+mute_on_pc = false
