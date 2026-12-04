@@ -111,7 +111,8 @@ the tiles and darkens the tablet.
 ## Slack: opening the exact channel
 
 A Slack notification only contains the workspace and channel *name*
-(`[my-workspace] in #my-channel`, `[my-workspace] from Jane Doe`), not its ID. To open the right
+(`[my-workspace] in #my-channel`, `[my-workspace] from Jane Doe`, or `New message in #my-channel`
+when signed in to a single workspace), not its ID. To open the right
 conversation, map names to IDs in the config:
 
 1. `python3 desk_notify.py --slack-missing` lists channels and people from recent notifications that
