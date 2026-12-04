@@ -157,14 +157,14 @@
     row.classList.toggle('urgent', n.urgency === 2);
     row.querySelector('.app').textContent = n.label || n.app;
     row.querySelector('.time').textContent = hhmm(n.ts);
-    // Slack "[ws] in #channel" / "[ws] from Person": the channel is already shown in the counter badge
+    // Slack "[ws] in #channel" / "New message from Person": the channel is already shown in the counter badge
     row.querySelector('.sum').textContent = chanOf(n) ? '' : (n.summary || n.label || '');
     renderBody(row.querySelector('.body'), n.body || '');
   }
 
-  // Channel = what Slack puts after "in"/"from" in the summary ("[ws] in #deploy" -> "#deploy").
+  // Channel = what Slack puts after "in"/"from" in the summary ("[ws] in #deploy" / "New message in #deploy" -> "#deploy").
   let chanColors = {};
-  const CHAN_RE = /^\[[^\]]+\] (?:in|from) (.+)$/;
+  const CHAN_RE = /^(?:\[[^\]]+\]|New message) (?:in|from) (.+)$/;
   const chanOf = n => (n.summary || '').match(CHAN_RE)?.[1] || null;
   const groupOf = n => chanOf(n) || 'app:' + (n.label || n.app);
   // bright colours that stay readable on black; a channel always gets the same one (hash of its name)

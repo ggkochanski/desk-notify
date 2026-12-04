@@ -270,7 +270,8 @@ class Fully:
 class SlackResolver:
     """Maps a Slack notification summary to a slack:// deep link.
 
-    Summaries look like "[workspace] in #channel", "[workspace] in private-group", "[workspace] from Person".
+    Summaries look like "[workspace] in #channel", "[workspace] in private-group", "[workspace] from Person";
+    signed in to a single workspace, Slack writes "New message in #channel" / "New message from Person" instead.
     Sources, in order:
       * static maps from config: [slack.channels] name -> channel link/ID, [slack.users] name -> member link/ID
       * optional Slack Web API with a *user* token (xoxp-...) per workspace,
@@ -278,7 +279,7 @@ class SlackResolver:
     Team IDs come from the link domain / summary workspace via Slack desktop's root-state.json.
     """
 
-    SUMMARY_RE = re.compile(r"^\[(?P<ws>[^\]]+)\] (?P<kind>in|from) (?P<name>.+)$")
+    SUMMARY_RE = re.compile(r"^(?:\[(?P<ws>[^\]]+)\]|New message) (?P<kind>in|from) (?P<name>.+)$")
     RELOAD_MIN_INTERVAL = 120  # s; reload channel/user lists on a miss at most this often
 
     LINK_RE = re.compile(r"https?://(?P<domain>[\w-]+)\.slack\.com/(?:archives|team|client/[A-Z0-9]+)/(?P<id>[A-Z0-9]+)")
@@ -309,6 +310,9 @@ class SlackResolver:
         for w in self.ws:  # teams learned via API
             for k in w["keys"]:
                 self._teams.setdefault(k, w["team_id"])
+        if not key:  # summary without "[workspace]": only unambiguous when a single workspace is known
+            teams = set(self._teams.values())
+            return teams.pop() if len(teams) == 1 else None
         return self._teams.get(key.lower())
 
     def _static_link(self, value: str, ws_key: str, kind: str) -> str | None:
@@ -385,7 +389,7 @@ class SlackResolver:
         m = self.SUMMARY_RE.match(summary.strip())
         if not m:
             return None, None
-        ws_key, kind, name = m["ws"].lower(), m["kind"], m["name"].strip().lstrip("#").lower()
+        ws_key, kind, name = (m["ws"] or "").lower(), m["kind"], m["name"].strip().lstrip("#").lower()
         static = (self.static_channels if kind == "in" else self.static_users).get(name)
         if static:
             link = self._static_link(static, ws_key, "channel" if kind == "in" else "user")
